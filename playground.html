@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playground — Krish Sadhu</title>
+<meta name="description" content="Experiments by Krish Sadhu: a playable snake game, animation studies, and logo explorations.">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="icon" type="image/png" href="logo-icon.png">
+<style>
+:root{
+  --paper:#f6f4ef; --ink:#141310; --muted:#62615b; --line:#ddd7ca;
+  --card:#fffdf7; --accent:#2f54eb; --accent2:#ff4d1c;
+  --grad:linear-gradient(90deg,#0891b2,#4f46e5,#c026d3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+
+/* header */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.brand img{width:34px;height:34px;border-radius:9px;display:block}
+.brand .tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400;font-size:12px;color:var(--muted)}
+.links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.links a{font-size:14px;font-weight:600;padding:8px 13px;border-radius:999px;color:var(--muted)}
+.links a:hover{color:var(--ink);background:rgba(20,19,16,.06)}
+.links a.active{background:var(--ink);color:var(--paper)}
+.resume-btn{border:1.5px solid var(--ink) !important;color:var(--ink) !important;background:transparent}
+.resume-btn:hover{background:var(--ink);color:var(--paper) !important}
+
+/* generic */
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px;border:1.5px solid var(--ink);transition:transform .18s ease,background .18s ease,color .18s ease;cursor:pointer;background:transparent;color:var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:#000}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.eyebrow{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1.display{font-size:clamp(58px,11.5vw,124px);line-height:.94;letter-spacing:-.045em;font-weight:850}
+h1.display .outline{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+h2.title{font-size:clamp(34px,5.4vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:820}
+h3{letter-spacing:-.02em}
+p.lede{font-size:clamp(17px,2.3vw,21px);color:var(--muted);max-width:640px;line-height:1.65}
+.section{padding:64px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:30px}
+.sec-head .idx{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);font-size:13px;font-weight:700}
+.sec-head h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;font-weight:820}
+.sec-head .more{margin-left:auto;font-size:14px;font-weight:700;color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.chip{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:999px;color:var(--muted)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.marquee-inner{animation:none !important}}
+
+/* hero */
+.hero{padding:64px 0 46px}
+.hero-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:34px;align-items:start}
+.hero h1{margin:14px 0 20px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.id-panel{padding:26px}
+.id-panel .mark{width:64px;height:64px;border-radius:16px;margin-bottom:16px}
+.id-panel h3{font-size:21px}
+.id-panel .role{color:var(--accent);font-weight:700;font-size:14.5px;margin-bottom:16px}
+.fact{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.fact span:first-child{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
+.fact span:last-child{font-weight:650;text-align:right}
+.grad-line{height:3px;width:74px;border-radius:99px;background:var(--grad);margin:22px 0 0}
+
+/* marquee */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:13px 0;background:var(--card)}
+.marquee-inner{display:flex;gap:0;width:max-content;animation:scroll 26s linear infinite}
+.marquee-inner span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:600;color:var(--muted);padding:0 18px;white-space:nowrap}
+.marquee-inner b{color:var(--accent2);font-weight:400}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* project cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pcard{padding:28px;display:flex;flex-direction:column;gap:12px;transition:transform .22s ease,box-shadow .22s ease;position:relative}
+.pcard:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(20,19,16,.10)}
+.pcard .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.pcard .num .arrow{font-size:19px;color:var(--ink)}
+.pcard h3{font-size:27px;line-height:1.15}
+.pcard p{color:var(--muted);font-size:15.5px}
+.pcard .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.pcard.featured{grid-column:1/-1;border-top:4px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#0891b2,#4f46e5,#c026d3) border-box;border:1.5px solid transparent}
+.pcard.featured h3{font-size:clamp(30px,4.6vw,44px)}
+.pill-live{font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:4px 10px;border-radius:999px;text-transform:uppercase}
+
+/* principles */
+.prins{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.prin{padding:26px}
+.prin .n{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent2);font-weight:700;font-size:13px}
+.prin h3{font-size:20px;margin:10px 0 8px}
+.prin p{color:var(--muted);font-size:15px}
+
+/* work rows */
+.work-row{display:grid;grid-template-columns:52px 1fr auto 34px;gap:18px;align-items:center;padding:26px 10px;border-bottom:1px solid var(--line);transition:background .18s ease,padding-left .18s ease}
+.work-row:hover{background:rgba(47,84,235,.05);padding-left:20px}
+.work-row .idx{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-weight:700}
+.work-row h3{font-size:clamp(24px,3.6vw,34px);line-height:1.15}
+.work-row p{color:var(--muted);font-size:15px;max-width:560px}
+.work-row .meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted);text-align:right;line-height:1.7}
+.work-row .arrow{font-size:24px;text-align:right}
+
+/* detail pages */
+.page-head{padding:56px 0 10px}
+.back-link{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:var(--accent)}
+.meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 8px}
+.meta-grid .cell{padding:18px}
+.meta-grid .k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.meta-grid .v{font-weight:750;margin-top:5px;font-size:16px;line-height:1.4}
+.prose p{color:#3d3c37;font-size:17px;max-width:760px;margin-bottom:16px}
+.prose p b{color:var(--ink)}
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.feat-grid .f{padding:22px}
+.feat-grid h3{font-size:18px;margin-bottom:7px}
+.feat-grid p{color:var(--muted);font-size:15px}
+.steps{display:flex;flex-direction:column;gap:0}
+.step-row{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid var(--line)}
+.step-row .sn{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:var(--accent);font-size:15px;padding-top:3px}
+.step-row h3{font-size:19px;margin-bottom:4px}
+.step-row p{color:var(--muted);font-size:15.5px;max-width:680px}
+.timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:26px;display:flex;flex-direction:column;gap:26px}
+.timeline .t{position:relative}
+.timeline .t::before{content:"";position:absolute;left:-35px;top:7px;width:16px;height:16px;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+.timeline .when{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--accent)}
+.timeline h3{font-size:20px;margin:3px 0 4px}
+.timeline p{color:var(--muted);font-size:15px;max-width:680px}
+.note{padding:24px;border-left:4px solid var(--accent2);background:rgba(255,77,28,.06);border-radius:0 14px 14px 0;font-size:16px}
+.note b{color:var(--ink)}
+.demo-cta{background:var(--ink);color:var(--paper);border-radius:20px;padding:34px;display:flex;gap:26px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.demo-cta h3{font-size:26px;letter-spacing:-.02em}
+.demo-cta p{color:#b8b5aa;font-size:15px;margin-top:6px;max-width:520px}
+.demo-cta .btn{border-color:var(--paper);color:var(--paper)}
+.demo-cta .btn:hover{background:var(--paper);color:var(--ink)}
+.next-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:2px solid var(--ink);padding:26px 0 0;margin-top:54px}
+.next-row .lbl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.next-row .ttl{font-size:26px;font-weight:820;letter-spacing:-.02em}
+
+/* about */
+.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.skills .sk{padding:24px}
+.skills h3{font-size:17px;margin-bottom:12px}
+.skills .tags{display:flex;gap:7px;flex-wrap:wrap}
+.ach{display:flex;flex-direction:column}
+.ach .a{display:flex;gap:16px;padding:18px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.ach .a:last-child{border-bottom:none}
+.ach .yr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--accent);min-width:64px}
+.ach p{font-size:16px}
+.ach p span{color:var(--muted)}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.c-card{padding:26px;display:block;transition:transform .2s ease,box-shadow .2s ease}
+.c-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(20,19,16,.10)}
+.c-card .k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.c-card .v{font-size:19px;font-weight:750;margin-top:7px;word-break:break-all}
+.c-card .s{color:var(--muted);font-size:14px;margin-top:3px}
+form .field{margin-bottom:16px}
+form label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+form input,form textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 15px;font-size:16px;font-family:inherit;color:var(--ink);outline:none;transition:border-color .15s}
+form input:focus,form textarea:focus{border-color:var(--accent)}
+form .hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* playground */
+.game-wrap{display:grid;grid-template-columns:460px 1fr;gap:26px;align-items:start}
+.game-card{padding:22px}
+canvas#game{width:100%;height:auto;display:block;border-radius:14px;background:#101418}
+.score-row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.score-row .sc{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.score-row .sc .n{font-size:22px;font-weight:800}
+.score-row .sc .l{font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.game-btns{display:flex;gap:9px;flex-wrap:wrap}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);gap:7px;justify-content:center;margin-top:16px}
+.dpad button{height:52px;border-radius:13px;border:1.5px solid var(--ink);background:#fff;font-size:19px;cursor:pointer;font-weight:800}
+.dpad button:active{background:var(--ink);color:var(--paper)}
+.exp-card{padding:24px;margin-bottom:16px}
+.exp-card h3{font-size:20px;margin-bottom:6px}
+.exp-card p{color:var(--muted);font-size:15px}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:84px;padding:34px 0 42px}
+.foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
+.foot .flinks{display:flex;gap:18px;font-weight:650}
+.foot a:hover{color:var(--accent)}
+
+@media (max-width:820px){
+  .hero-grid,.cards,.prins,.skills,.feat-grid,.contact-grid,.game-wrap{grid-template-columns:1fr}
+  .pcard.featured{grid-column:auto}
+  .meta-grid{grid-template-columns:1fr 1fr}
+  .work-row{grid-template-columns:38px 1fr 28px}
+  .work-row .meta{display:none}
+  .links{margin-left:0}
+  .hero{padding-top:44px}
+  .section{padding-top:48px}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap nav"><a class="brand" href="index.html"><img src="logo-icon.png" alt="Krish Sadhu logo"><span>krish<span style="color:var(--accent)">.</span>sadhu <span class="tag">~/portfolio</span></span></a><nav class="links" aria-label="Primary"><a href="index.html">Home</a><a href="work.html">Work</a><a href="about.html">About</a><a href="playground.html" class="active">Playground</a><a href="contact.html">Contact</a><a class="resume-btn" href="Krish_Sadhu_Resume.pdf" download>Resume</a></nav></div></header>
+<main class="wrap">
+
+<section class="page-head">
+  <div class="eyebrow reveal">~/playground</div>
+  <h1 class="title reveal" style="margin:12px 0 14px">The Playground</h1>
+  <p class="lede reveal">This is where the experiments live — separate from the professional work, on purpose. Everything here was built to learn something, usually at an unreasonable hour.</p>
+</section>
+<section class="section">
+  <div class="sec-head reveal"><span class="idx">01</span><h2>Neon Snake</h2></div>
+  <div class="game-wrap">
+    <div class="card game-card reveal">
+      <canvas id="game" width="400" height="400" aria-label="Snake game board"></canvas>
+      <div class="score-row">
+        <div class="sc"><div class="n" id="score">0</div><div class="l">Score</div></div>
+        <div class="sc"><div class="n" id="best">0</div><div class="l">Best</div></div>
+      </div>
+      <div class="game-btns">
+        <button class="btn solid" id="toggleBtn" type="button" style="padding:11px 22px">Start</button>
+        <button class="btn ghost" id="restartBtn" type="button" style="padding:11px 22px">Restart</button>
+      </div>
+      <div class="dpad" aria-label="Direction controls">
+        <span></span><button type="button" data-dir="up" aria-label="Up">↑</button><span></span>
+        <button type="button" data-dir="left" aria-label="Left">←</button><button type="button" data-dir="down" aria-label="Down">↓</button><button type="button" data-dir="right" aria-label="Right">→</button>
+      </div>
+    </div>
+    <div>
+      <div class="card exp-card reveal">
+        <h3>How to play</h3>
+        <p>Use the arrow keys, WASD, or the on-screen buttons. Eat the red squares, grow longer, and avoid the walls and yourself. Press Space to pause.</p>
+        <p style="margin-top:10px">Built with vanilla JavaScript and a canvas — no libraries. It is also the reason this page exists: side projects keep the fundamentals sharp.</p>
+      </div>
+      <div class="card exp-card reveal">
+        <h3>Dragon Aura — a short animated battle</h3>
+        <p>A short battle sequence I designed and rendered frame by frame: charging energy, a beam clash, and an impact finish, with synthesized sound. Proof that I cannot resist making the entertaining version of a task.</p>
+      </div>
+      <div class="card exp-card reveal">
+        <h3>Logo explorations</h3>
+        <p>The mark on this site — the gradient tile with the code brackets — started as one of many sketches. Designing my own identity taught me more about simplicity than any tutorial did.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap foot"><div>© <span id="year">2026</span> Krish Sadhu · Ahmedabad, India</div><div class="flinks"><a href="https://github.com/krish1163" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/krish-sadhu-b55823385" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:krishsadhu2004@gmail.com">Email</a></div><div class="mono" style="font-size:12px">Built with HTML · CSS · JavaScript</div></div></footer>
+
+<script>
+(function(){
+  var y=document.getElementById('year'); if(y) y.textContent=new Date().getFullYear();
+  var els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
+    els.forEach(function(el){io.observe(el);});
+  } else { els.forEach(function(el){el.classList.add('in');}); }
+})();
+</script>
+
+<script>
+(function(){
+  var cvs=document.getElementById('game'); if(!cvs) return;
+  var ctx=cvs.getContext('2d'); var N=20,S=20;
+  var snake,dir,nextDir,food,score,best=0,running=false,timer=null;
+  try{ best=parseInt(localStorage.getItem('ksSnakeBest')||'0',10)||0; }catch(e){}
+  var scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),toggleBtn=document.getElementById('toggleBtn');
+  function placeFood(){ do{ food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}; }while(snake.some(function(s){return s.x===food.x&&s.y===food.y;})); }
+  function draw(){
+    ctx.fillStyle='#101418'; ctx.fillRect(0,0,400,400);
+    ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=1;
+    for(var i=1;i<N;i++){ ctx.beginPath(); ctx.moveTo(i*S,0); ctx.lineTo(i*S,400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*S); ctx.lineTo(400,i*S); ctx.stroke(); }
+    ctx.fillStyle='#f43f5e'; ctx.beginPath(); ctx.arc(food.x*S+10,food.y*S+10,7,0,Math.PI*2); ctx.fill();
+    snake.forEach(function(seg,i){ ctx.fillStyle=i===0?'#a5b4fc':'#22d3ee'; ctx.beginPath(); ctx.fillRect(seg.x*S+1.5,seg.y*S+1.5,S-3,S-3); });
+  }
+  function sync(){ scoreEl.textContent=score; bestEl.textContent=best; }
+  function reset(){ snake=[{x:10,y:10}]; dir={x:1,y:0}; nextDir=dir; score=0; placeFood(); draw(); sync(); }
+  function stop(msg){ pause(); toggleBtn.textContent='Play again'; if(score>best){best=score; try{localStorage.setItem('ksSnakeBest',String(best));}catch(e){} sync();} if(msg) toggleBtn.title=msg; }
+  function step(){
+    dir=nextDir;
+    var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(function(s){return s.x===head.x&&s.y===head.y;})){ stop('Game over'); draw(); return; }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){ score+=10; placeFood(); } else { snake.pop(); }
+    draw(); sync();
+  }
+  function start(){ if(running) return; running=true; toggleBtn.textContent='Pause'; timer=setInterval(step,130); }
+  function pause(){ running=false; if(timer) clearInterval(timer); timer=null; toggleBtn.textContent='Start'; }
+  toggleBtn.addEventListener('click',function(){ running?pause():start(); });
+  document.getElementById('restartBtn').addEventListener('click',function(){ pause(); reset(); start(); });
+  var DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+  function setDir(name){ var d=DIRS[name]; if(!d) return; if(d.x===-dir.x&&d.y===-dir.y) return; nextDir=d; if(!running) start(); }
+  document.querySelectorAll('[data-dir]').forEach(function(b){ b.addEventListener('click',function(){ setDir(b.getAttribute('data-dir')); }); });
+  document.addEventListener('keydown',function(e){
+    var k=e.key.toLowerCase(); var map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+    if(map[k]){ e.preventDefault(); setDir(map[k]); }
+    else if(k===' '){ e.preventDefault(); running?pause():start(); }
+  });
+  reset();
+})();
+</script>
+
+</body>
+</html>

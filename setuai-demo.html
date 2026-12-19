@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SetuAI ClinicDesk — WhatsApp Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #082f2e 100%);
+    color: #f8fafc; min-height: 100vh; padding: 18px 14px 36px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header.top { text-align: center; margin-bottom: 16px; }
+  .logo-badge {
+    display: inline-block; font-weight: 800; font-size: 15px; letter-spacing: .4px;
+    background: linear-gradient(90deg, #22d3ee, #818cf8, #e879f9);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h1 { font-size: clamp(22px, 4vw, 32px); margin: 6px 0 8px; }
+  .sub { color: #cbd5e1; font-size: 14.5px; line-height: 1.55; max-width: 680px; margin: 0 auto; }
+  .demo-tag {
+    display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700;
+    background: rgba(34,211,238,.15); border: 1px solid rgba(34,211,238,.45); color: #67e8f9;
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .instruction {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 12px 16px; font-size: 14px; line-height: 1.6;
+    max-width: 680px; margin: 14px auto 0; color: #e2e8f0;
+  }
+  .instruction b { color: #7dd3fc; }
+  .layout {
+    display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 20px;
+    align-items: start; margin-top: 20px;
+  }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .phone-col { max-width: 430px; margin: 0 auto; width: 100%; } }
+
+  /* ---------- PHONE / WHATSAPP ---------- */
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .ctl-btn {
+    border: none; cursor: pointer; font-weight: 700; font-size: 13px;
+    padding: 9px 14px; border-radius: 999px; color: #0f172a;
+    background: linear-gradient(90deg, #22d3ee, #a5b4fc);
+  }
+  .ctl-btn.alt { background: rgba(255,255,255,.14); color: #e2e8f0; border: 1px solid rgba(255,255,255,.25); }
+  .ctl-btn:active { transform: scale(.97); }
+  .phone {
+    background: #111b21; border-radius: 26px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 6px #1f2937, 0 0 0 8px #374151;
+    display: flex; flex-direction: column; height: 640px; max-height: 82vh;
+  }
+  .wa-header {
+    background: #008069; color: #fff; padding: 10px 12px;
+    display: flex; align-items: center; gap: 10px; flex: none;
+  }
+  .wa-avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, #34d399, #0ea5e9);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .wa-name { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .wa-status { font-size: 12px; color: #d1fae5; }
+  .wa-icons { margin-left: auto; display: flex; gap: 16px; font-size: 16px; opacity: .95; }
+  .chat {
+    flex: 1; overflow-y: auto; padding: 14px 12px 8px;
+    background-color: #0b141a;
+    background-image: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 22px 22px; scroll-behavior: smooth;
+  }
+  .sys-note {
+    text-align: center; margin: 4px auto 12px; width: fit-content; max-width: 92%;
+    background: #182229; color: #ffd792; font-size: 11.5px; padding: 6px 12px;
+    border-radius: 8px; line-height: 1.45;
+  }
+  .day-pill {
+    text-align: center; margin: 0 auto 12px; width: fit-content;
+    background: #182229; color: #e9edef; font-size: 11.5px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px;
+  }
+  .row { display: flex; margin-bottom: 6px; }
+  .row.me { justify-content: flex-end; }
+  .bubble {
+    max-width: 82%; padding: 8px 11px 18px; border-radius: 8px; position: relative;
+    font-size: 14.5px; line-height: 1.5; color: #111b21; white-space: pre-line;
+    box-shadow: 0 1px 2px rgba(0,0,0,.35);
+  }
+  .bubble.bot { background: #ffffff; border-top-left-radius: 0; }
+  .bubble.me { background: #d9fdd3; border-top-right-radius: 0; }
+  .bubble .time {
+    position: absolute; right: 9px; bottom: 4px; font-size: 10.5px; color: #667781;
+  }
+  .bubble.me .time { color: #027eb5; }
+  .bubble .ticks { color: #53bdeb; font-weight: 700; margin-left: 3px; }
+  .bubble b { color: #008069; }
+  .bubble .fake-link { color: #027eb5; text-decoration: underline; word-break: break-all; }
+  .typing { display: none; align-items: center; gap: 4px; background: #fff; border-radius: 8px; border-top-left-radius: 0; padding: 12px 14px; width: fit-content; margin-bottom: 6px; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .3; transform: translateY(0);} 40% { opacity: 1; transform: translateY(-3px);} }
+  .quick-box { background: #111b21; padding: 8px 10px 4px; flex: none; }
+  .quick-label { font-size: 11px; color: #8696a0; margin: 2px 2px 6px; }
+  .quick-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    border: 1.5px solid #00a884; color: #00a884; background: transparent; cursor: pointer;
+    font-size: 13.5px; font-weight: 600; padding: 8px 13px; border-radius: 999px;
+    transition: all .15s;
+  }
+  .chip:hover { background: #00a884; color: #fff; }
+  .chip:active { transform: scale(.96); }
+  .date-custom { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:2px; width:100%; }
+  .date-custom label { font-size:12px; color:#8696a0; font-weight:600; }
+  .date-custom input[type="date"] { background:#26313a; color:#e9edef; border:1px solid #00a884; border-radius:10px; padding:8px 10px; font-size:14px; outline:none; }
+  .date-custom button { border:none; cursor:pointer; background:#00a884; color:#fff; font-weight:700; font-size:13px; padding:9px 13px; border-radius:999px; }
+  .wa-inputbar { display: flex; gap: 8px; align-items: center; padding: 8px 10px 12px; background: #111b21; flex: none; }
+  .wa-inputbar input {
+    flex: 1; border: none; outline: none; background: #26313a; color: #e9edef;
+    font-size: 15px; padding: 12px 16px; border-radius: 24px;
+  }
+  .wa-inputbar input::placeholder { color: #8696a0; }
+  .send-btn {
+    width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer; flex: none;
+    background: #00a884; color: #fff; font-size: 19px; display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:active { transform: scale(.94); }
+
+  /* ---------- DASHBOARD ---------- */
+  .dash { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 18px; padding: 18px;
+  }
+  .card h2 { font-size: 17px; margin-bottom: 4px; }
+  .card .hint { font-size: 13px; color: #94a3b8; margin-bottom: 14px; line-height: 1.5; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 560px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+  .stat {
+    background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 14px 12px; text-align: center;
+  }
+  .stat .num { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { font-size: 11.5px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+  .stat.green .num { color: #4ade80; } .stat.cyan .num { color: #22d3ee; }
+  .stat.amber .num { color: #fbbf24; } .stat.pink .num { color: #f472b6; }
+  .stat.violet .num { color: #a78bfa; } .stat.sky .num { color: #38bdf8; }
+  .admin-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 4px 4px; border-top:1px dashed rgba(255,255,255,.18); margin-top:2px; }
+  .admin-label { font-size:12.5px; color:#94a3b8; font-weight:800; width:100%; }
+  .admin-btn { border:none; cursor:pointer; font-weight:800; font-size:13px; padding:9px 13px; border-radius:999px; }
+  .admin-btn.ok { background:#22c55e; color:#052e16; }
+  .admin-btn.move { background:#a78bfa; color:#2e1065; }
+  .admin-btn.danger { background:#fb7185; color:#4c0519; }
+  .admin-btn:active { transform:scale(.96); }
+  .admin-note { font-size:12.5px; color:#94a3b8; line-height:1.55; padding:2px 4px 8px; }
+  .pill.cancel { background:rgba(251,113,133,.15); color:#fb7185; border:1px solid rgba(251,113,133,.45); }
+  .stat.red .num { color:#fb7185; }
+  .sched-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 4px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .sched-item:last-child { border-bottom: none; }
+  .sched-time { font-weight: 800; font-size: 14px; min-width: 122px; color: #7dd3fc; }
+  .sched-name { font-weight: 700; font-size: 15px; }
+  .sched-sub { font-size: 12.5px; color: #94a3b8; }
+  .pill { margin-left: auto; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill.wait { background: rgba(251,191,36,.18); color: #fbbf24; border: 1px solid rgba(251,191,36,.4); }
+  .pill.ok { background: rgba(74,222,128,.15); color: #4ade80; border: 1px solid rgba(74,222,128,.4); }
+  .pill.move { background: rgba(167,139,250,.16); color: #c4b5fd; border: 1px solid rgba(167,139,250,.45); }
+  .report-box {
+    background: #0b141a; border: 1px solid rgba(255,255,255,.12); border-radius: 12px;
+    padding: 14px 16px; font-size: 14px; line-height: 1.65; color: #e9edef; white-space: pre-line;
+  }
+  .report-box b { color: #4ade80; }
+  .report-btn {
+    margin-top: 12px; width: 100%; border: none; cursor: pointer; font-weight: 800; font-size: 15px;
+    padding: 13px; border-radius: 12px; color: #052e16;
+    background: linear-gradient(90deg, #4ade80, #22d3ee);
+  }
+  .report-btn:active { transform: scale(.98); }
+  .flow-steps { display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.55; }
+  .flow-steps .step { display: flex; gap: 10px; }
+  .flow-steps .n {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; font-size: 12.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; color: #0f172a;
+    background: linear-gradient(135deg, #22d3ee, #e879f9);
+  }
+  footer { text-align: center; color: #64748b; font-size: 12.5px; margin-top: 26px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo-badge">&lt; SetuAI ClinicDesk /&gt;</div>
+    <h1>WhatsApp AI Receptionist — Live Demo</h1>
+    <p class="sub">Aa demo ma tame <b>patient</b> bani ne clinic na WhatsApp par vaat karo chho. Jojo ke system kevi rite appointment book kare chhe, reminder mokle chhe ane no-show recover kare chhe.</p>
+    <span class="demo-tag">SIMULATED DEMO • No real WhatsApp API • ₹0 cost</span>
+    <div class="instruction">
+      📱 <b>Phone par test karo:</b> WhatsApp ma je options aave, ena par tap karo — athva neeche na box ma type kari ne moklo (fee, appointment, kal, confirm...).<br>
+      💻 <b>Right side ma dashboard</b> jojo — patient je kare chhe eno asar doctor na panel ma tarat dekhashe.
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- PHONE COLUMN -->
+    <div class="phone-col">
+      <div class="controls">
+        <button class="ctl-btn" onclick="noShowDemo()">▶ Demo: Patient nahi aavyo</button>
+        <button class="ctl-btn" onclick="reviewDemo()">★ Demo: Visit pachi review</button>
+        <button class="ctl-btn alt" onclick="location.reload()">↺ Reset</button>
+      </div>
+      <div class="phone">
+        <div class="wa-header">
+          <div class="wa-avatar">🩺</div>
+          <div>
+            <div class="wa-name">Shivay Physiotherapy</div>
+            <div class="wa-status" id="waStatus">online • Business account</div>
+          </div>
+          <div class="wa-icons"><span>📞</span><span>⠿</span></div>
+        </div>
+        <div class="chat" id="chat">
+          <div class="sys-note">🔒 Aa chat demo chhe. Real system ma patient na number par j WhatsApp message jase.</div>
+          <div class="day-pill" id="dayPill">TODAY</div>
+          <div class="typing" id="typing"><span></span><span></span><span></span></div>
+        </div>
+        <div class="quick-box" id="quickBox">
+          <div class="quick-label" id="quickLabel">Patient tarike pasand karo:</div>
+          <div class="quick-row" id="quickRow"></div>
+        </div>
+        <form class="wa-inputbar" id="inputForm">
+          <input id="msgInput" type="text" placeholder="Type a message... (fee / appointment / kal)" autocomplete="off">
+          <button class="send-btn" type="submit" aria-label="Send">➤</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- DASHBOARD COLUMN -->
+    <div class="dash">
+      <div class="card">
+        <h2>🏥 Doctor Dashboard — Aaj no summary</h2>
+        <p class="hint">Aa panel doctor ne dekhashe. Chat ma koi pan activity thay to aa numbers update thase.</p>
+        <div class="stats">
+          <div class="stat cyan"><div class="num" id="stEnq">12</div><div class="lbl">Enquiries aavi (24×7 capture)</div></div>
+          <div class="stat green"><div class="num" id="stBook">18</div><div class="lbl">Appointments booked</div></div>
+          <div class="stat sky"><div class="num" id="stConf">14</div><div class="lbl">Confirmed patients</div></div>
+          <div class="stat amber"><div class="num" id="stRem">28</div><div class="lbl">Reminders moklya</div></div>
+          <div class="stat violet"><div class="num" id="stRec">2</div><div class="lbl">No-show slots recover karya</div></div>
+          <div class="stat pink"><div class="num" id="stRev">37</div><div class="lbl">Google reviews malya</div></div>
+          <div class="stat red"><div class="num" id="stCancel">0</div><div class="lbl">Clinic taraf thi cancel</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🗓️ Aaj nu schedule</h2>
+        <p class="hint">Demo patient nu naam chat ma confirm thase ane schedule ma update thase. Eni status pan chat pramaane badlase.</p>
+        <div class="sched-item">
+          <div class="sched-time" id="rahulTime">Today 4:00 PM</div>
+          <div><div class="sched-name" id="demoPatientName">Rahul Patel</div><div class="sched-sub">Knee pain • Dr. Parth Shah</div></div>
+          <span class="pill wait" id="rahulPill">⏳ Waiting confirm</span>
+        </div>
+        <div class="admin-actions">
+          <span class="admin-label">👨‍⚕️ Doctor controls — demo patient mate:</span>
+          <button class="admin-btn ok" type="button" onclick="doctorConfirm()">✓ Confirm</button>
+          <button class="admin-btn move" type="button" onclick="doctorReschedule()">↻ Reschedule maango</button>
+          <button class="admin-btn danger" type="button" onclick="doctorCancel()">✕ Cancel booking</button>
+        </div>
+        <div class="admin-note" id="adminNote">Pehle chat ma patient ni booking complete karo, pachhi doctor aa buttons thi confirm / cancel / reschedule kari shakshe. Patient ne WhatsApp par tarat message malse.</div>
+        <div class="sched-item">
+          <div class="sched-time">5:00 PM</div>
+          <div><div class="sched-name">Meera Shah</div><div class="sched-sub">Back pain • Package session 4/10</div></div>
+          <span class="pill ok">✓ Confirmed</span>
+        </div>
+        <div class="sched-item">
+          <div class="sched-time">6:30 PM</div>
+          <div><div class="sched-name">Amit Desai</div><div class="sched-sub">Neck &amp; shoulder • New patient</div></div>
+          <span class="pill wait">⏳ Waiting confirm</span>
+        </div>
+        <div class="sched-item">
+          <div class="sched-time">Kal 11:00 AM</div>
+          <div><div class="sched-name">Nikita Rao</div><div class="sched-sub" id="nikitaSub">⏱ Waitlist par chhe — slot khali thay to auto-offer jashe</div></div>
+          <span class="pill move" id="nikitaPill">Waitlist</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Doctor ne roz aavti report</h2>
+        <p class="hint">Demo pachi aa button dabavo — doctor ne roz raatre aavi report WhatsApp par malse.</p>
+        <div class="report-box" id="reportBox">Report jova mate neeche button dabavo...</div>
+        <button class="report-btn" onclick="showReport()">📲 Aaj ni Report Banao</button>
+      </div>
+
+      <div class="card">
+        <h2>⚙️ System kevi rite kaam kare chhe?</h2>
+        <p class="hint">Aa 5 steps j real system ma hase. Aaj demo ma badha steps tamne live dekhse.</p>
+        <div class="flow-steps">
+          <div class="step"><div class="n">1</div><div><b>Enquiry capture</b> — Missed call / WhatsApp message aave to system 3 second ma reply aape chhe, raatre pan.</div></div>
+          <div class="step"><div class="n">2</div><div><b>Booking</b> — Patient naam, problem ane slot pasand kare chhe. Doctor nu schedule auto-update thay chhe.</div></div>
+          <div class="step"><div class="n">3</div><div><b>Reminders</b> — 24 kalak pehle + 2 kalak pehle WhatsApp reminder. Patient 1-tap ma confirm ke reschedule kare chhe.</div></div>
+          <div class="step"><div class="n">4</div><div><b>No-show recovery</b> — Patient na aave to 2 kalak ma polite message. Slot cancel thay to waitlist ne auto-offer.</div></div>
+          <div class="step"><div class="n">5</div><div><b>Review + Report</b> — Visit pachi khush patient ne Google review link. Roz raatre doctor ne summary report.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>SetuAI ClinicDesk — Demo by Krish Sadhu • Aa fakt demo chhe, real patient data koi nahi.<br>Real system ma aa j flow clinic na potana WhatsApp number par chalse.</footer>
+</div>
+
+<script>
+  const chat = document.getElementById('chat');
+  const quickRow = document.getElementById('quickRow');
+  const quickLabel = document.getElementById('quickLabel');
+  const typingEl = document.getElementById('typing');
+  const input = document.getElementById('msgInput');
+  const now = () => new Date().toLocaleTimeString('en-IN', {hour:'numeric', minute:'2-digit', hour12:true}).toLowerCase().replace(' ','&nbsp;');
+
+  const state = { enq:12, book:18, conf:14, rem:28, rec:2, rev:37, booked:false, slot:'', problem:'', awaitingCustom:false, awaitingDate:false, awaitingName:false, pendingMode:'book', dateLabel:'', patientName:'Rahul Patel', profileName:'Rahul Patel', nameConfirmed:false, status:'none', cancelled:0 };
+  function renderStats(){ 
+    stEnq.textContent = state.enq; stBook.textContent = state.book; stConf.textContent = state.conf;
+    stRem.textContent = state.rem; stRec.textContent = state.rec; stRev.textContent = state.rev;
+    stCancel.textContent = state.cancelled;
+    const dn = document.getElementById('demoPatientName'); if(dn) dn.textContent = state.patientName;
+  }
+  function setRahul(time, text, cls){
+    document.getElementById('rahulTime').textContent = time;
+    const p = document.getElementById('rahulPill'); p.textContent = text; p.className = 'pill ' + cls;
+  }
+  function scrollChat(){ chat.scrollTop = chat.scrollHeight; }
+  function addBubble(html, who){
+    const row = document.createElement('div'); row.className = 'row' + (who==='me'?' me':'');
+    const b = document.createElement('div'); b.className = 'bubble ' + (who==='me'?'me':'bot');
+    b.innerHTML = html + '<span class="time">' + now() + (who==='me' ? '<span class="ticks">✓✓</span>' : '') + '</span>';
+    row.appendChild(b); chat.insertBefore(row, typingEl); scrollChat();
+  }
+  function addPatient(text){ addBubble(escapeHtml(text), 'me'); }
+  function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function botSay(html, delay){
+    return new Promise(res => {
+      typingEl.style.display = 'flex'; scrollChat();
+      setTimeout(() => { typingEl.style.display = 'none'; addBubble(html, 'bot'); res(); }, delay || 850);
+    });
+  }
+  function setQuick(label, options){
+    quickLabel.textContent = label; quickRow.innerHTML = '';
+    options.forEach(o => {
+      const btn = document.createElement('button'); btn.className = 'chip'; btn.type = 'button'; btn.textContent = o.label;
+      btn.onclick = () => { addPatient(o.label); o.fn(); };
+      quickRow.appendChild(btn);
+    });
+    if(!options.length) quickLabel.textContent = 'Type kari ne moklo, athva neeche na demo buttons dabavo:';
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- FLOW ---------- */
+  async function startFlow(){
+    setQuick('', []);
+    await botSay('Namaste 🙏 <b>Shivay Physiotherapy</b> ma aapnu swagat chhe. Hu tamari appointment mate madad kari sakhu chhu.');
+    await botSay('Tamne shu joiye chhe?');
+    setQuick('Patient tarike pasand karo:', [
+      {label:'📅 Appointment book karvi chhe', fn: askName},
+      {label:'💰 Fee ane timing', fn: feeInfo},
+      {label:'📍 Clinic nu address', fn: addressInfo},
+    ]);
+  }
+  async function feeInfo(){
+    setQuick('', []);
+    await botSay('Fee details:\n• <b>First session:</b> ₹600\n• <b>Follow-up session:</b> ₹500\n• <b>10-session package:</b> ₹4,500 (₹450/session)\n\n⏰ <b>Timing:</b> Mon–Sat, 9 AM–1 PM &amp; 4 PM–9 PM');
+    setQuick('Have shu karvu chhe?', [
+      {label:'📅 Appointment book karvi chhe', fn: askName},
+      {label:'📍 Clinic nu address', fn: addressInfo},
+      {label:'🏠 Menu par pacho', fn: startFlow},
+    ]);
+  }
+  async function addressInfo(){
+    setQuick('', []);
+    await botSay('📍 <b>Shivay Physiotherapy</b>\n204, Sigma Prime, Satellite Road, Ahmedabad – 380015\n\n🅿️ Parking available chhe. Niche na link par tap kari ne route jojo:\n<span class="fake-link">maps.app.goo.gl/shivay-physiotherapy</span>');
+    setQuick('Have shu karvu chhe?', [
+      {label:'📅 Appointment book karvi chhe', fn: askName},
+      {label:'💰 Fee ane timing', fn: feeInfo},
+    ]);
+  }
+async function askName(){
+    if(state.nameConfirmed) return askProblem();
+    setQuick('', []);
+    await botSay('Booking pehle tamaru naam confirm kari liye.\n\nWhatsApp profile par <b>' + state.profileName + '</b> dekha chhe. Aa j naam par booking karu?');
+    setQuick('Naam confirm karo:', [
+      {label:'✓ Ha, ' + state.profileName, fn: async () => { state.patientName = state.profileName; state.nameConfirmed = true; renderStats(); await botSay('Saru 👍 Booking <b>' + state.patientName + '</b> naam par karis.'); return askProblem(); }},
+      {label:'✍️ Beeju naam lakhvu chhe', fn: async () => { state.awaitingName = true; setQuick('', []); await botSay('Koi vandho nahi. Tamara naam lakhi ne moklo:'); }},
+    ]);
+  }
+  async function askProblem(){
+    setQuick('', []);
+    await botSay('Bilkul! Pehle e janaavo — <b>tamne shu taklif chhe?</b>');
+    setQuick('Problem / body part pasand karo:', [
+      {label:'🦵 Ghutna (Knee pain)', fn: () => pickProblem('Ghutna / Knee pain')},
+      {label:'🧍 Kamar / Peeth (Back pain)', fn: () => pickProblem('Kamar / Back pain')},
+      {label:'🙆 Gardan (Neck pain)', fn: () => pickProblem('Gardan / Neck pain')},
+      {label:'💪 Khabho (Shoulder pain)', fn: () => pickProblem('Khabho / Shoulder pain')},
+      {label:'🦶 Pag (Leg pain)', fn: () => pickProblem('Pag / Leg pain')},
+      {label:'✋ Haath / Kanda (Hand/Wrist)', fn: () => pickProblem('Haath / Hand-Wrist pain')},
+      {label:'👣 Paghni (Ankle pain)', fn: () => pickProblem('Paghni / Ankle pain')},
+      {label:'✍️ Beeju kai — type karo', fn: customProblem},
+    ]);
+  }
+  async function customProblem(){
+    state.awaitingCustom = true; setQuick('', []);
+    await botSay('Koi vandho nahi 👍\n\nTamne shu taklif chhe? Neeche na message box ma lakhi ne moklo — jem ke <b>"khabha ma dukhavo"</b> ke <b>"haath na kanda ma dukhavo"</b>.');
+  }
+  async function pickProblem(p){
+    state.problem = p; setQuick('', []);
+    await botSay('Samji gayo — <b>' + p + '</b> mate Dr. Parth Shah (PT) available chhe.');
+    return askDate('book');
+  }
+  const GUJ_DAYS = ['Ravivaar','Somvaar','Mangalvaar','Budhvaar','Guruvaar','Shukravaar','Shanivaar'];
+  function fmtDate(d){ return d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}); }
+  function dateLabel(d){ return GUJ_DAYS[d.getDay()] + ' • ' + d.toLocaleDateString('en-IN', {day:'numeric', month:'short'}); }
+  function nextDates(){
+    const out=[]; const today=new Date(); today.setHours(0,0,0,0);
+    out.push({label:'Aaje • ' + fmtDate(today)});
+    const tom=new Date(today); tom.setDate(today.getDate()+1);
+    out.push({label:'Kal • ' + fmtDate(tom)});
+    [6,1,3].forEach(wd => {
+      const d=new Date(today); let add=(wd - today.getDay() + 7) % 7; if(add<=1) add+=7;
+      d.setDate(today.getDate()+add);
+      const lbl=dateLabel(d);
+      if(!out.some(o=>o.label===lbl)) out.push({label:lbl});
+    });
+    return out;
+  }
+  function slotsFor(label){
+    if(label.indexOf('Aaje')===0) return ['4:00 PM','5:30 PM','6:30 PM'];
+    if(label.indexOf('Kal')===0) return ['11:00 AM','5:00 PM','6:30 PM'];
+    return ['10:00 AM','11:00 AM','5:00 PM'];
+  }
+  async function askDate(mode){
+    state.pendingMode = mode || 'book'; state.awaitingDate = true;
+    setQuick('', []);
+    if(state.pendingMode==='reschedule'){
+      await botSay('Koi vandho nahi 🙂 <b>Tamne kya date e appointment joiye chhe?</b>\nAaje, kal, ke aavta athvadiye ni koi pan specific date chalse — athva niche <b>Custom date</b> pasand karo.');
+    } else {
+      await botSay('<b>Tamne kya date e appointment joiye chhe?</b>\nAaje ke kal j nahi — aavta athvadiye ni koi pan specific date chalse. Custom date mate niche thi date pasand karo.');
+    }
+    const opts = nextDates().map(o => ({label:o.label, fn: () => chooseDate(o.label)}));
+    setQuick('📅 Date pasand karo:', opts);
+    const wrap=document.createElement('div'); wrap.className='date-custom';
+    const todayISO=new Date().toISOString().slice(0,10);
+    wrap.innerHTML='<label for="customDate">Custom date:</label><input type="date" id="customDate" min="'+todayISO+'"><button type="button" id="customDateBtn">Aa date</button>';
+    quickRow.appendChild(wrap);
+    document.getElementById('customDateBtn').onclick = () => {
+      const v=document.getElementById('customDate').value;
+      if(!v){ botSay('Pehle ek date pasand karo 📅'); return; }
+      const parts=v.split('-').map(Number); const d=new Date(parts[0], parts[1]-1, parts[2]);
+      addPatient('Custom date: ' + fmtDate(d)); chooseDate(dateLabel(d));
+    };
+  }
+  async function chooseDate(label){
+    state.dateLabel=label; state.awaitingDate=false; setQuick('',[]);
+    await botSay('✅ <b>' + label + '</b> — aa date na available slots jojo:');
+    setQuick('⏰ Time pasand karo:', slotsFor(label).map(t => ({label:t, fn: () => pickTime(t)})));
+  }
+function takenTimes(label){
+    if(label.indexOf('Aaje')===0) return ['5:30 PM'];
+    if(label.indexOf('Kal')===0) return ['5:00 PM'];
+    return ['11:00 AM'];
+  }
+  function isTaken(label, time){ return takenTimes(label).indexOf(time) >= 0; }
+  async function handleTaken(label, time){
+    setQuick('', []);
+    await botSay('😔 Maaf karsho, <b>' + label + ' • ' + time + '</b> slot already book thayelo chhe.\n\nAa slots have khali chhe — tamne kai suit kare chhe?');
+    const free = slotsFor(label).filter(t => !isTaken(label, t));
+    const opts = free.map(t => ({label:t, fn: () => pickTime(t)}));
+    opts.push({label:'⏳ Waitlist ma muko', fn: () => addWaitlist(label + ' • ' + time)});
+    setQuick('Beejo slot pasand karo:', opts);
+  }
+  async function addWaitlist(full){
+    setQuick('', []);
+    state.enq++; state.status='waitlist'; renderStats();
+    setRahul(full, '⏳ Waitlist', 'move');
+    await botSay('⏳ <b>Waitlist ma mukai gayu!</b>\n\n<b>' + full + '</b> mate slot khali thase to tamne sauthi pehle WhatsApp offer malse. Waitlist free chhe, koi tension nahi.');
+    setQuick('Demo:', [{label:'🏠 Menu', fn: startFlow}]);
+  }
+  async function pickTime(t){
+    const full = state.dateLabel + ' • ' + t;
+    if(isTaken(state.dateLabel, t)) return handleTaken(state.dateLabel, t);
+    if(state.pendingMode==='reschedule') return rescheduleTo(full);
+    return pickSlot(full);
+  }
+  function parseTypedDate(text){
+    const t=text.toLowerCase(); const today=new Date(); today.setHours(0,0,0,0);
+    if(/aaje|today/.test(t)) return 'Aaje • ' + fmtDate(today);
+    if(/kal|tomorrow/.test(t)){ const d=new Date(today); d.setDate(today.getDate()+1); return 'Kal • ' + fmtDate(d); }
+    const days=[['ravivaar','sunday',0],['somvaar','monday',1],['mangalvaar','tuesday',2],['budhvaar','wednesday',3],['guruvaar','thursday',4],['shukravaar','friday',5],['shanivaar','saturday',6]];
+    for(let i=0;i<days.length;i++){
+      if(t.indexOf(days[i][0])>=0 || t.indexOf(days[i][1])>=0){
+        const wd=days[i][2]; let add=(wd - today.getDay() + 7) % 7; if(add<=1) add+=7;
+        const d=new Date(today); d.setDate(today.getDate()+add); return dateLabel(d);
+      }
+    }
+    const m=t.match(/(\d{1,2})[\/\-](\d{1,2})/);
+    if(m){ const d=new Date(today.getFullYear(), parseInt(m[2],10)-1, parseInt(m[1],10)); if(d>=today) return dateLabel(d); }
+    return null;
+  }
+  async function pickSlot(s){
+    state.slot = s; setQuick('', []);
+    state.enq++; renderStats();
+    await botSay('✅ <b>' + s + '</b> slot available chhe.\n\nAa slot tamara mate lock karu?');
+    setQuick('Confirm karo:', [
+      {label:'✓ Ha, confirm karo', fn: confirmBooking},
+      {label:'🔄 Beejo slot jojo', fn: askName},
+    ]);
+  }
+    async function confirmBooking(){
+    setQuick('', []);
+    state.booked = true; state.book++; state.status='waiting'; renderStats();
+    setRahul(state.slot, '⏳ Waiting confirm', 'wait');
+    await botSay('🎉 <b>Appointment confirm!</b>\n\n👤 <b>' + state.patientName + '</b> — ' + state.problem + '\n🩺 Dr. Parth Shah (PT)\n🗓️ ' + state.slot + '\n📍 Shivay Physiotherapy, Satellite\n\nTamne <b>24 kalak pehle</b> ane <b>2 kalak pehle</b> reminder malse. Koi change hoy to aa chat ma jario janaavjo.');
+    setQuick('Demo aagal chalavo:', [
+      {label:'🔔 Reminder demo chalao', fn: reminderDemo},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+  async function reminderDemo(){
+    setQuick('', []);
+    state.rem++; renderStats();
+    await botSay('⏰ <b>Reminder:</b>\n\nNamaste ' + state.patientName + ', tamari physio appointment <b>' + state.slot + '</b> mate chhe. Tamne aavvanu confirm chhe?');
+    setQuick('Patient na buttons:', [
+      {label:'✓ Confirm', fn: confirmReminder},
+      {label:'🔄 Reschedule', fn: askReschedule},
+    ]);
+  }
+  async function confirmReminder(){
+    setQuick('', []);
+    state.conf++; state.rem++; state.status='confirmed'; renderStats();
+    setRahul(state.slot, '✓ Confirmed', 'ok');
+    await botSay('✅ <b>Confirmed!</b> Tamari slot lock chhe. Clinic par aavta pehle reports hoy to sathe lavjo.\n\n📍 <span class="fake-link">maps.app.goo.gl/shivay-physiotherapy</span>');
+    state.rem++; renderStats();
+    await wait(700);
+    await botSay('🔔 <b>Final reminder (visit na 2 kalak pehle):</b>\n\nTamari appointment <b>' + state.slot + '</b> mate chhe. Clinic par samay par aavjo, ane reports hoy to sathe lavjo.');
+    setQuick('Demo aagal chalavo:', [
+      {label:'▶ Demo: Patient aavyo j nahi (no-show)', fn: noShowDemo},
+      {label:'★ Demo: Visit pati gayu, review', fn: reviewDemo},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+async function rescheduleTo(s){
+    setQuick('', []); state.slot = s; state.enq++; state.status='rescheduled'; renderStats();
+    setRahul(s, '🔄 Rescheduled', 'move');
+    await botSay('🔄 <b>Slot badli nakhyo!</b>\n\n🗓️ Navo time: <b>' + s + '</b>\nJuno slot waitlist wala patient ne auto-offer kari deva ma aavyo chhe — slot waste nahi thayo! ✅');
+    setQuick('Demo aagal chalavo:', [
+      {label:'🔔 Reminder demo chalao', fn: reminderDemo},
+      {label:'▶ Demo: Patient nahi aavyo', fn: noShowDemo},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+    async function askReschedule(){ return askDate('reschedule'); }
+    async function noShowDemo(){
+    setQuick('', []);
+    if(!state.booked){
+      await botSay('⚠️ Demo mate pehle patient ni appointment book karo — upar na options mathi <b>Appointment book karvi chhe</b> par tap karo. Pachhi aa button dabavjo.');
+      return;
+    }
+    document.getElementById('waStatus').textContent = 'typing...';
+    await botSay('🔔 <b>System notice (demo):</b> ' + state.patientName + ' aaje na slot par aavya nathi. System 2 kalak ma recovery message mokle chhe...');
+    await botSay('Namaste Rahul 🙏\n\nTame aaje <b>' + state.slot + '</b> na appointment mate nahi aavi shakya — koi taklif to nathi ne? Tamari bettar tabiyat mate aapde session tomorrow rakhi sakie.');
+    document.getElementById('waStatus').textContent = 'online • Business account';
+    setQuick('Patient na reply:', [
+      {label:'Kal 11:00 AM chalse 👍', fn: recoveryBook},
+      {label:'Have jarur nathi', fn: recoveryDeclined},
+    ]);
+  }
+  async function recoveryBook(){
+    setQuick('', []);
+    state.rec++; state.book++; state.status='confirmed'; renderStats();
+    state.slot = 'Kal 11:00 AM';
+    setRahul('Kal 11:00 AM', '✓ Recovered & booked', 'ok');
+    await botSay('😊 <b>Done! Tamari appointment kal 11:00 AM confirm chhe.</b>\n\nDoctor dashboard par aa slot <b>“Recovered”</b> mark thayo chhe — ek no-show patient ne system e pacho laavi didho. Aa j clinic mate sauthi motu mulya chhe.');
+    setQuick('Demo aagal chalavo:', [
+      {label:'★ Demo: Visit pachi review', fn: reviewDemo},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+  async function recoveryDeclined(){
+    setQuick('', []);
+    await botSay('Koi vandho nahi 👍\n\nTamne kyarek jarur pade to aa chat ma "appointment" lakhi ne seedha book kari saksho. Tamari tabiyat saru thay evi shubhkamna 🙏');
+    setRahul(state.slot, '✕ No-show', 'wait');
+    setQuick('Demo:', [
+      {label:'📅 Nava thi appointment book karo', fn: askName},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+  async function reviewDemo(){
+    setQuick('', []);
+    await botSay('🙏 <b>Thank you for visiting, ' + state.patientName + '!</b>\n\nAashaa chhe tamne session thi faydo thayo hase. Jo tamne experience saru lagyu hoy to clinic ne Google par review aapva vinanti:\n\n⭐ <span class="fake-link">g.page/r/shivay-physiotherapy/review</span>\n\n1 minute lagshe, pan clinic mate ghano faydo thase!');
+    setQuick('Patient review aape:', [
+      {label:'⭐⭐⭐⭐⭐ 5-Star review aapi', fn: reviewDone},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+  async function reviewDone(){
+    setQuick('', []);
+    state.rev++; renderStats();
+    await botSay('❤️ <b>Dil thi aabhar!</b> Tamaro review clinic ni Google profile par dekhashe, jena thi bijaa patient ne clinic malva ma saralta rehse.');
+    setQuick('Demo:', [
+      {label:'🏠 Menu par pacho', fn: startFlow},
+      {label:'📅 Beeji appointment book karo', fn: askName},
+    ]);
+  }
+function setAdminNote(msg){ const el=document.getElementById('adminNote'); if(el) el.textContent=msg; }
+  function offerWaitlistSlot(){
+    const pill=document.getElementById('nikitaPill'); const sub=document.getElementById('nikitaSub');
+    if(pill){ pill.textContent='Offer moklyo'; pill.className='pill move'; }
+    if(sub){ sub.textContent='🔔 Slot khali thayo — Nikita Rao ne WhatsApp offer moklyo chhe'; }
+  }
+  async function doctorConfirm(){
+    if(!state.booked){ setAdminNote('Pehle chat ma patient ni booking complete karo (Appointment book → date/time → confirm). Pachhi doctor confirm kari shakshe.'); return; }
+    if(state.status==='confirmed'){ setAdminNote('Aa booking already confirmed chhe.'); return; }
+    state.status='confirmed'; state.conf++; renderStats();
+    setRahul(state.slot, '✓ Confirmed by clinic', 'ok');
+    setAdminNote('Doctor e booking confirm kari. Patient ne WhatsApp par confirmation message moklyo chhe (chat jojo).');
+    setQuick('', []);
+    await botSay('✅ <b>Clinic taraf thi confirm:</b>\n\nTamari appointment <b>' + state.slot + '</b> mate confirm thayeli chhe. Tamne visit na 24 kalak ane 2 kalak pehle reminder malse.');
+    setQuick('Demo aagal chalavo:', [
+      {label:'🔔 Reminder demo chalao', fn: reminderDemo},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+  async function doctorReschedule(){
+    if(!state.booked){ setAdminNote('Pehle chat ma patient ni booking complete karo. Pachhi doctor reschedule maangi shakshe.'); return; }
+    setAdminNote('Doctor e reschedule maangyu chhe. Patient ne WhatsApp par navo date/time pasand karva mate puchhyu chhe (chat jojo).');
+    setQuick('', []);
+    await botSay('🙏 <b>Clinic taraf thi sandesh:</b>\n\nTamari <b>' + state.slot + '</b> wali appointment doctor na schedule change na kaarane badalvi jaruri bani chhe. Tamne kyare ane kya date e suit kare chhe?');
+    return askDate('reschedule');
+  }
+  async function doctorCancel(){
+    if(!state.booked){ setAdminNote('Cancel karva mate pehle chat ma koi booking confirm karo.'); return; }
+    const slotBefore = state.slot;
+    state.booked=false; state.status='cancelled'; state.cancelled++; state.book=Math.max(0, state.book-1); renderStats();
+    setRahul(slotBefore, '✕ Cancelled by clinic', 'cancel');
+    offerWaitlistSlot();
+    setAdminNote('Doctor e booking cancel kari. Patient ne cancellation WhatsApp message moklyo chhe, ane khali thayelo slot waitlist patient (Nikita) ne offer karyo chhe.');
+    setQuick('', []);
+    await botSay('😔 <b>Maaf karsho, ' + state.patientName + '.</b>\n\nTamari <b>' + slotBefore + '</b> wali appointment clinic taraf thi cancel thayeli chhe. Doctor na schedule ma emergency change aavel chhe.\n\nTamne aavta athvadiye beejo slot joiye chhe, ke aa j slot mate waitlist ma mukvu chhe?');
+    setQuick('Patient na options:', [
+      {label:'📅 Beejo date/slot book karo', fn: () => askDate('book')},
+      {label:'⏳ Aa slot mate waitlist ma muko', fn: () => addWaitlist(slotBefore)},
+      {label:'🏠 Menu', fn: startFlow},
+    ]);
+  }
+    function showReport(){
+    const box = document.getElementById('reportBox');
+    box.innerHTML =
+      '🩺 <b>Shivay Physiotherapy — Aaj ni report</b>\n\n' +
+      '• Enquiries aavi: <b>' + state.enq + '</b> (raat na pan system e jawab aapyo)\n' +
+      '• Booked appointments: <b>' + state.book + '</b>\n' +
+      '• Confirm thayela: <b>' + state.conf + '</b>\n' +
+      '• Reminders moklya: <b>' + state.rem + '</b>\n' +
+      '• No-show thi recover karya: <b>' + state.rec + '</b> slots\n' +
+      '• Google reviews total: <b>' + state.rev + '</b>\n\n' +
+      '💡 <b>Aaj no faydo:</b> ' + state.rec + ' recovered slots ≈ ₹' + (state.rec*600).toLocaleString('en-IN') + '+ direct fee bachi.';
+    box.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  /* ---------- TYPED INPUT ---------- */
+  document.getElementById('inputForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = input.value.trim(); if(!val) return;
+    input.value = ''; addPatient(val);
+    const t = val.toLowerCase();
+    if(state.awaitingName){
+      state.awaitingName=false; state.patientName=val; state.nameConfirmed=true; renderStats();
+      await botSay('Saru 👍 Booking <b>' + escapeHtml(val) + '</b> naam par karis.');
+      return askProblem();
+    }
+    if(state.awaitingCustom){
+      state.awaitingCustom=false; state.problem=val;
+      await botSay('Samji gayo — <b>' + escapeHtml(val) + '</b> mate Dr. Parth Shah (PT) available chhe.');
+      return askDate('book');
+    }
+    if(state.awaitingDate){
+      const parsed = parseTypedDate(val);
+      if(parsed) return chooseDate(parsed);
+    }
+    if(/fee|price|charge|paisa|kimat/.test(t)) return feeInfo();
+    if(/address|location|kya|map|satve|aavvu/.test(t)) return addressInfo();
+    if(/appointment|book|slot|have/.test(t)) return askProblem();
+    if(/confirm|ha|yes|chalse|saru/.test(t) && state.booked) return confirmReminder();
+    if(/reschedule|kal|parso|badal/.test(t)) return askReschedule();
+    if(/review|star/.test(t)) return reviewDone();
+    setQuick('', []);
+    await botSay('Samji gayo 👍 Tamne appointment, fee ke address — shu joiye chhe? Niche na option mathi pasand karo:');
+    setQuick('Pasand karo:', [
+      {label:'📅 Appointment book karvi chhe', fn: askName},
+      {label:'💰 Fee ane timing', fn: feeInfo},
+      {label:'📍 Clinic nu address', fn: addressInfo},
+    ]);
+  });
+
+  /* ---------- INIT ---------- */
+  document.getElementById('dayPill').textContent = new Date().toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}).toUpperCase();
+  renderStats();
+  startFlow();
+</script>
+</body>
+</html>
